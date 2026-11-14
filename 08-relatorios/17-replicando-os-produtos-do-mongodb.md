@@ -2,7 +2,7 @@
 
 > **Em uma frase:** os produtos saem do **MongoDB** do product-catalog e chegam ao **Postgres** do insights. No caminho, três diferenças entre os dois bancos precisam ser resolvidas: documentos aninhados viram colunas, nomes em camelCase viram snake_case, e o UUID, que no Mongo é **binário**, vira o `uuid` do Postgres por um transform próprio (`BytesToUuid`).
 
-⬅️ Anterior: [Replicando os itens dos pedidos](./16-replicando-os-itens-dos-pedidos.md) · ➡️ Próximo: — · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
+⬅️ Anterior: [Replicando os itens dos pedidos](./16-replicando-os-itens-dos-pedidos.md) · ➡️ Próximo: [Evoluindo o schema do CDC](./18-evoluindo-o-schema-do-cdc.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
 
 ---
 

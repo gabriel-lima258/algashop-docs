@@ -189,6 +189,7 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | 15 | [Replicando os clientes](./08-relatorios/15-replicando-os-clientes.md) | Desafio: colunas escolhidas pelas perguntas (sem dado pessoal), a mesma lista no conector e na V002, dois conectores no mesmo `topic.prefix` (`custom.metric.tags`) — e a DLQ no sink de pedidos |
 | 16 | [Replicando os itens dos pedidos](./08-relatorios/16-replicando-os-itens-dos-pedidos.md) | Desafio: o item pode chegar antes do pedido; sem FK no destino, a consulta de órfãos como monitor e o `join` que deixa o item sozinho fora das vendas até o pedido chegar; stop/resume de um sink |
 | 17 | [Replicando os produtos do MongoDB](./08-relatorios/17-replicando-os-produtos-do-mongodb.md) | MongoDB → Postgres: change streams, `flatten.struct`, `_id` e camelCase → snake_case, o SMT `BytesToUuid` para o UUID binário (e a `UuidRepresentation`), e o Decimal128 que chega como texto (`stringtype=unspecified`) |
+| 18 | [Evoluindo o schema do CDC](./08-relatorios/18-evoluindo-o-schema-do-cdc.md) | Coluna nova sem quebrar: destino primeiro (nullable), depois o `column.include.list` do mesmo conector, e snapshot novo com `stop` + `DELETE offsets` + `resume` — e por que não um conector v2 |
 
 ### Artefatos
 
@@ -363,6 +364,8 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | Pausar e retomar um conector (stop/resume) | [Replicando os itens dos pedidos](./08-relatorios/16-replicando-os-itens-dos-pedidos.md) |
 | Replicar uma coleção do MongoDB para o Postgres | [Replicando os produtos do MongoDB](./08-relatorios/17-replicando-os-produtos-do-mongodb.md) |
 | Converter o UUID binário do MongoDB | [Replicando os produtos do MongoDB](./08-relatorios/17-replicando-os-produtos-do-mongodb.md) |
+| Acrescentar ou remover coluna num conector CDC em produção | [Evoluindo o schema do CDC](./08-relatorios/18-evoluindo-o-schema-do-cdc.md) |
+| Refazer o snapshot de um conector (zerar offsets) | [Evoluindo o schema do CDC](./08-relatorios/18-evoluindo-o-schema-do-cdc.md) |
 | Rever um bug, uma pendência ou os testes de uma etapa da mensageria | [Diário de bordo](./06-mensageria/99-diario-de-bordo.md) |
 | Trocar a tela de login padrão do Spring Security | [Telas e formulários de login](./05-seguranca/06-telas-e-formularios-de-login.md) |
 | Descobrir por que o login devolve 403 (ou nunca funciona) | [Telas e formulários de login](./05-seguranca/06-telas-e-formularios-de-login.md) |
