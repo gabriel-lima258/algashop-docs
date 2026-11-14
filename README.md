@@ -188,6 +188,7 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | 14 | [Deletes, tombstones e tipos de dados](./08-relatorios/14-deletes-tombstones-e-tipos-de-dados.md) | O delete vira tombstone no `unwrap` e `DELETE` no sink (`delete.enabled` + `record_key`); `field.exclude.list` para nomes antigos; como Decimal, Uuid e ZonedTimestamp chegam ao banco — e o tombstone com schema |
 | 15 | [Replicando os clientes](./08-relatorios/15-replicando-os-clientes.md) | Desafio: colunas escolhidas pelas perguntas (sem dado pessoal), a mesma lista no conector e na V002, dois conectores no mesmo `topic.prefix` (`custom.metric.tags`) — e a DLQ no sink de pedidos |
 | 16 | [Replicando os itens dos pedidos](./08-relatorios/16-replicando-os-itens-dos-pedidos.md) | Desafio: o item pode chegar antes do pedido; sem FK no destino, a consulta de órfãos como monitor e o `join` que deixa o item sozinho fora das vendas até o pedido chegar; stop/resume de um sink |
+| 17 | [Replicando os produtos do MongoDB](./08-relatorios/17-replicando-os-produtos-do-mongodb.md) | MongoDB → Postgres: change streams, `flatten.struct`, `_id` e camelCase → snake_case, o SMT `BytesToUuid` para o UUID binário (e a `UuidRepresentation`), e o Decimal128 que chega como texto (`stringtype=unspecified`) |
 
 ### Artefatos
 
@@ -360,6 +361,8 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | Rodar dois conectores do Postgres no mesmo prefixo (métricas) | [Replicando os clientes](./08-relatorios/15-replicando-os-clientes.md) |
 | Lidar com o filho que chega antes do pai no banco de relatórios | [Replicando os itens dos pedidos](./08-relatorios/16-replicando-os-itens-dos-pedidos.md) |
 | Pausar e retomar um conector (stop/resume) | [Replicando os itens dos pedidos](./08-relatorios/16-replicando-os-itens-dos-pedidos.md) |
+| Replicar uma coleção do MongoDB para o Postgres | [Replicando os produtos do MongoDB](./08-relatorios/17-replicando-os-produtos-do-mongodb.md) |
+| Converter o UUID binário do MongoDB | [Replicando os produtos do MongoDB](./08-relatorios/17-replicando-os-produtos-do-mongodb.md) |
 | Rever um bug, uma pendência ou os testes de uma etapa da mensageria | [Diário de bordo](./06-mensageria/99-diario-de-bordo.md) |
 | Trocar a tela de login padrão do Spring Security | [Telas e formulários de login](./05-seguranca/06-telas-e-formularios-de-login.md) |
 | Descobrir por que o login devolve 403 (ou nunca funciona) | [Telas e formulários de login](./05-seguranca/06-telas-e-formularios-de-login.md) |

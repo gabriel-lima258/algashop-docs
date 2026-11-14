@@ -2,7 +2,7 @@
 
 > **Em uma frase:** os itens dos pedidos ganham o próprio source, o próprio sink e a tabela `order_item` no insights. A lição é o que acontece quando duas tabelas que dependem uma da outra chegam por **caminhos separados**: o item pode chegar **antes** do pedido. Por isso o insights não tem chave estrangeira entre eles, e as consultas sabem lidar com o item que ainda está sozinho.
 
-⬅️ Anterior: [Replicando os clientes](./15-replicando-os-clientes.md) · ➡️ Próximo: — · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
+⬅️ Anterior: [Replicando os clientes](./15-replicando-os-clientes.md) · ➡️ Próximo: [Replicando os produtos do MongoDB](./17-replicando-os-produtos-do-mongodb.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
 
 ---
 
