@@ -2,7 +2,7 @@
 
 > **Em uma frase:** o **Metabase** sobe no compose (porta **3000**) e lê o banco `insights` com um usuário **só de leitura** (`metabase_reader`). Assim, a pessoa de negócio monta gráficos e dashboards sem escrever código e sem conseguir estragar a cópia do CDC.
 
-⬅️ Anterior: [Disponibilizando o insights](./20-disponibilizando-o-insights.md) · ➡️ Próximo: — · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
+⬅️ Anterior: [Disponibilizando o insights](./20-disponibilizando-o-insights.md) · ➡️ Próximo: [Dashboard de visão geral](./22-dashboard-de-visao-geral-no-metabase.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
 
 ---
 

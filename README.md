@@ -193,6 +193,7 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | 19 | [Produtos mais vendidos](./08-relatorios/19-produtos-mais-vendidos.md) | Desafio: o primeiro relatório que cruza dois serviços no insights; ranking de um mês = tático (`yearMonth` obrigatório); venda = pago e não cancelado pelo mês do pagamento; nome e categoria do catálogo |
 | 20 | [Disponibilizando o insights](./08-relatorios/20-disponibilizando-o-insights.md) | Desafio: resource server com `@CanReadMetrics` (a mesma regra das métricas), 401 no gateway × 403 no serviço, o 403 que viraria 500, Eureka como `INSIGHTS` e a `insights-route` só de leitura |
 | 21 | [Metabase: dashboards sobre o reporting database](./08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) | Uma ferramenta de BI lendo o insights: banco `metabase` (o estado do Metabase) × `insights` (os dados), usuário `metabase_reader` só de leitura (`SELECT` + `default_transaction_read_only` + `REVOKE CONNECT`), `default privileges` para as tabelas que nascem depois — e o init que só roda com o volume vazio |
+| 22 | [Dashboard de visão geral no Metabase](./08-relatorios/22-dashboard-de-visao-geral-no-metabase.md) | Desafio: 12 perguntas (editor visual para uma tabela, SQL para junção, já que o insights não tem FK), venda = pago e não cancelado, `count(*) filter` para o percentual, `nullif` + `nulls last` na cobertura de estoque, Field Filter (`[[and {{period}}]]`) e o filtro Period ligado pela data certa (Paid At × Placed At) |
 
 ### Artefatos
 
@@ -377,6 +378,11 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | Dar acesso só de leitura a uma ferramenta de BI | [Metabase](./08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) |
 | Dar permissão a tabelas que ainda vão ser criadas (`default privileges`) | [Metabase](./08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) |
 | Entender por que o script do `docker-entrypoint-initdb.d` não rodou | [Metabase](./08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) |
+| Montar um dashboard no Metabase com filtro de data | [Dashboard de visão geral no Metabase](./08-relatorios/22-dashboard-de-visao-geral-no-metabase.md) |
+| Ligar o filtro do dashboard a uma pergunta em SQL (Field Filter) | [Dashboard de visão geral no Metabase](./08-relatorios/22-dashboard-de-visao-geral-no-metabase.md) |
+| Escolher entre o editor visual e o SQL no Metabase | [Dashboard de visão geral no Metabase](./08-relatorios/22-dashboard-de-visao-geral-no-metabase.md) |
+| Calcular um percentual numa consulta só (`count(*) filter`) | [Dashboard de visão geral no Metabase](./08-relatorios/22-dashboard-de-visao-geral-no-metabase.md) |
+| Evitar divisão por zero numa métrica (`nullif`) | [Dashboard de visão geral no Metabase](./08-relatorios/22-dashboard-de-visao-geral-no-metabase.md) |
 | Rever um bug, uma pendência ou os testes de uma etapa da mensageria | [Diário de bordo](./06-mensageria/99-diario-de-bordo.md) |
 | Trocar a tela de login padrão do Spring Security | [Telas e formulários de login](./05-seguranca/06-telas-e-formularios-de-login.md) |
 | Descobrir por que o login devolve 403 (ou nunca funciona) | [Telas e formulários de login](./05-seguranca/06-telas-e-formularios-de-login.md) |
