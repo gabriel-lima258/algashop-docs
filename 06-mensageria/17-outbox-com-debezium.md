@@ -166,7 +166,8 @@ Fica em `etc/kafka-connect/cdc.source.ordering.outbox.json` (meta) e é aplicado
 - **Colunas de retry sem uso** no caminho Debezium: `attempts`, `next_attempt_at`, `last_error` e `failed_at` só servem ao dispatcher.
 - **Senha do Postgres em texto** no JSON do conector (a mesma pendência dos outros conectores).
 - **Sem DLQ do lado do source:** se o EventRouter não conseguir rotear uma linha (por exemplo, `channel_name` nulo), a task falha e a fila inteira para. A coluna é `not null`, o que hoje evita o caso.
-- **Teste ponta a ponta com checkout:** a validação desta etapa usou uma transação de teste com o mesmo formato do `OutboxRecorder`, e não um checkout real (ver Testes).
+- **Dois pedidos de teste presos em `RUNNING / INVOICING`** (`0SBPNJK6K28YT` e `0SBPPVGNRKWVY`): o `IssueInvoice` deles foi para a DLT do billing por causa dos dois bugs abaixo (já corrigidos). A saga não tem prazo nem reprocessamento da DLT, então eles ficam parados até alguém agir.
+- **O nome `orderItemId`** no item do snapshot carrega o id do **pedido**, nos dois assemblers e no billing. Funciona, mas o nome engana; mudar mexe no contrato.
 
 ## Testes
 
@@ -178,6 +179,30 @@ Fica em `etc/kafka-connect/cdc.source.ordering.outbox.json` (meta) e é aplicado
 | `./gradlew check` (ordering) | **verde**: 331 unitários, 12 de contrato, 185 de integração, 0 falhas |
 | Subida com `delete-after-record` + `dispatcher.enabled=true` | **não sobe**: `APPLICATION FAILED TO START`, `Property: algashop.messaging.outbox.configurationConsistent`, com a mensagem da trava |
 | Subida com a configuração do `development-env` | `Started AlgashopApplication in 7.065 seconds`, health `UP`, nenhum `OutboxDispatcher` no log |
+| `./gradlew check` (ordering, depois da correção do assembler) | **verde**: 334 unitários (+3 do `OrderSnapshotAssemblerTest`), 12 de contrato, 185 de integração |
+| `./gradlew check` (billing, depois da correção do `Address`) | **verde**: 61 unitários (+2 do `AddressTest`), 20 de integração |
+
+### O teste completo: checkout real com o Debezium publicando
+
+Os seis serviços no ar (registry, authorization-server, catálogo, billing, notifications e ordering) e um token de cliente (`john.doe`, papel CUSTOMER) pelo authorization code. Checkout v1 de 1 AuraBook RAM com `GATEWAY_BALANCE`.
+
+| Tentativa | O que aconteceu | Causa |
+|---|---|---|
+| 1ª | `201`, outbox vazia, 3 mensagens publicadas pelo Debezium; **o `IssueInvoice` foi para a DLT do billing** e a saga parou em `INVOICING` | bug no ordering: o `OrderSnapshotAssembler` passava os argumentos fora de ordem (telefone no `email`, complemento no `number`). O billing rejeitou por Bean Validation |
+| 2ª (assembler corrigido) | comando com os campos certos; **o billing tentou 4 vezes e mandou para a DLT** | bug no billing: o `Address` exigia `complement`, que é opcional no contrato. `NullPointerException` |
+| 3ª (com complemento, para isolar) | **saga `SUCCEEDED / APPROVING_ORDER`, pedido `READY`** | — |
+| 4ª (billing corrigido, **sem** complemento) | **saga `SUCCEEDED / APPROVING_ORDER`, pedido `READY`**, nada novo nas DLTs | — |
+
+Na tentativa que passou, tudo conferido:
+- `outbox` com **0 linhas** logo depois do `201` e depois da saga;
+- `billing.invoice.commands`: `Billing.IssueInvoiceIntegrationCommand`, key = id do pedido, `idempotency-key` = id da linha, `kafka_correlationId` = `saga_id` da `saga_instance`, `kafka_replyTopic` = `ordering.saga.replies`;
+- `product-catalog.stock.commands`: `Stock.ReserveStockIntegrationCommand` com os mesmos headers de correlação;
+- `ordering.saga.replies`: `Billing.InvoicePaidIntegrationReply` e `Stock.StockReservationConfirmedIntegrationReply`, com o mesmo `kafka_correlationId`;
+- `ordering.order.events`: `OrderPlaced`, `OrderPaid` e `OrderReady` do pedido;
+- `notifications.email.commands`: `Notifications.SendEmailCommand`, e o e-mail "Order … received" chegou no Mailpit para `johndoe@email.com`;
+- fatura no billing: `PAID`, 335,00, `payer_email` e `payer_address_number` certos.
+
+**Os dois bugs já existiam antes do Debezium.** Eles nunca tinham aparecido porque os testes de integração não comparavam os campos do snapshot um a um, e os roteiros manuais usavam endereço com complemento.
 | Conector `cdc.source.ordering.outbox` | `RUNNING`, task `RUNNING`; slot `cdc_ordering_outbox` ativo; publication só com `outbox` |
 | Transação no formato do `OutboxRecorder` (2 × INSERT + DELETE num commit, tópico de teste `outbox.debezium.smoke`) | 2 mensagens, **na ordem**, na mesma partição; key `order-smoke-1`; valor = o JSON da coluna; headers `__TypeId__`, `idempotency-key` (= id da linha), `kafka_correlationId` e `kafka_replyTopic` com o valor da linha (e nulos na mensagem sem saga); `outbox` com **0 linhas** no fim |
 

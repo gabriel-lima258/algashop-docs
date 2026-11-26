@@ -636,12 +636,15 @@ Por que tirar o `MANDATORY` em vez de abrir transação nos testes: o ajuste é 
 - **Trava nova** (decidida com o usuário): `@AssertTrue isConfigurationConsistent()` no `OutboxProperties`. Com `delete-after-record` e `dispatcher.enabled` ligados juntos, o serviço não sobe. Antes, essa combinação passava calada: a linha sumia na gravação, e o dispatcher girava sem nunca achar nada.
 - O `cdc.source.ordering.outbox.json` estava **vazio no stage** (`AM`); foi preciso `git add` de novo. Ganhou também o newline no fim.
 - Comentários: o topo do `OutboxRecorder` falava só do dispatcher; agora cita os dois caminhos e explica por que o INSERT chega antes do DELETE (flush do JPQL `@Modifying`). O `application-development-env.yaml` ganhou o aviso de só ligar `delete-after-record` com o conector e o slot criados.
+- **Bug no ordering, achado no teste completo:** `OrderSnapshotAssembler` montava `BillingSnapshot(..., phone, email, ...)` e `AddressSnapshot(street, complement, neighborhood, number, ...)`: os records têm vários `String` em sequência, e o compilador não pega argumento trocado. Resultado: o `IssueInvoice` chegava ao billing com o telefone no `email` e o `number` nulo, e caía na DLT por Bean Validation. O `OrderPlacedIntegrationEventAssembler` já fazia certo. Correção: argumentos na ordem do record, um por linha, mais o `OrderSnapshotAssemblerTest` (3 testes campo a campo + Bean Validation; **falham 3/3 no código antigo**). O comentário do topo dizia "sem chamador por enquanto"; hoje quem chama é o `PlaceOrderSagaCoordinator`.
+- **Bug no billing, achado no teste completo:** o `Address` do domínio chamava `requiresNonBlank(complement)`, mas o complemento é opcional no contrato (`billing.yml`), no `AddressSnapshot` do comando e na coluna `payer_address_complement`. Pedido sem complemento → `NullPointerException` → 4 tentativas → DLT. Correção: a validação do complemento saiu (o resto continua obrigatório), mais o `AddressTest`.
 - Achado, sem correção: nas mensagens sem saga, o EventRouter manda `kafka_correlationId` e `kafka_replyTopic` com valor **nulo**; o `OutboxKafkaSender` não os mandava. Ninguém quebra: só o billing lê esses headers, só nos comandos da saga (sempre com valor), com `required = false` + `requireHeader`.
 
 ### Pendências
 - `heartbeat.interval.ms` / `heartbeat.action.query` no conector da outbox, para o slot não segurar WAL quando só outras tabelas do `ordering` recebem escrita.
 - Colunas de retry (`attempts`, `next_attempt_at`, `last_error`, `failed_at`) sem uso no caminho Debezium.
-- Checkout real ponta a ponta com o Debezium publicando (com auth, catálogo, billing e notifications no ar): a saga até `SUCCEEDED` e o e-mail no Mailpit. Nesta etapa a prova foi com uma transação de teste (abaixo).
+- Dois pedidos de teste presos em `RUNNING / INVOICING` (`0SBPNJK6K28YT`, `0SBPPVGNRKWVY`), com o `IssueInvoice` na `billing.dlt.billing.invoice.commands`. A saga não tem prazo e a DLT não é reprocessada.
+- `orderItemId` no `OrderItemSnapshot` carrega o id do pedido (nos dois assemblers e no billing): nome enganoso, mudança de contrato.
 - Fora do escopo, visto de passagem: no `compose up` de 26/11 o `cdc.source.product-catalog.products` subiu `FAILED`.
 
 ### Testes
@@ -654,3 +657,10 @@ Por que tirar o `MANDATORY` em vez de abrir transação nos testes: o ajuste é 
   - `select count(*) from outbox` = 0 no fim.
 - Subida com `--algashop.messaging.outbox.dispatcher.enabled=true`: `APPLICATION FAILED TO START`, `Property: algashop.messaging.outbox.configurationConsistent`, `Value: "false"`, com a mensagem da trava.
 - Subida com a configuração do `development-env`: `Started AlgashopApplication in 7.065 seconds`, health `UP`, sem `OutboxDispatcher` no log.
+- Teste completo (os seis serviços no ar, token de cliente `john.doe` pelo authorization code, checkout v1 de 1 AuraBook RAM com `GATEWAY_BALANCE`):
+  1. 1ª tentativa: `201`, outbox 0, as 3 mensagens publicadas pelo Debezium; `IssueInvoice` na DLT do billing (bug do assembler).
+  2. 2ª, assembler corrigido: payload certo; billing com NPE, 4 tentativas, DLT (bug do `Address`).
+  3. 3ª, com complemento: saga `SUCCEEDED / APPROVING_ORDER`, pedido `READY`.
+  4. 4ª, billing corrigido e **sem** complemento: saga `SUCCEEDED / APPROVING_ORDER`, pedido `READY`, DLT do billing sem mensagem nova (continua 2).
+  5. Conferido na tentativa que passou: outbox 0; `IssueInvoice` e `ReserveStock` com `kafka_correlationId` = `saga_id` e `kafka_replyTopic`; replies `InvoicePaid` e `StockReservationConfirmed`; eventos `OrderPlaced`, `OrderPaid`, `OrderReady`; `SendEmailCommand` e o e-mail no Mailpit; fatura `PAID` 335,00 com e-mail e número certos.
+- Ordering `check` depois da correção: 334 unitários, 12 de contrato, 185 de integração. Billing `check`: 61 unitários, 20 de integração.
