@@ -1034,6 +1034,7 @@ Até aqui o sistema aprendeu a **fazer**. Agora o negócio quer **entender** o q
 | Produtos do MongoDB | Source MongoDB (change streams, `flatten.struct`) + sink com `snake_case` e `stringtype=unspecified`; SMT `BytesToUuid` (plugin próprio) converte o UUID binário; V004; 13 = 13 produtos e os 1.206 itens encontram os produtos |
 | Evolução de schema (`shipping_cost`) | V005 nullable no insights → `shipping_cost` no `column.include.list` do mesmo conector → `stop`/`DELETE offsets`/`resume` para refazer o snapshot; 606 com soma 18.165,00 nos dois lados; o desvio por conectores v2 foi desfeito |
 | Produtos mais vendidos (desafio) | `GET /api/v1/insights/top-selling-products?yearMonth=`: uma consulta cruzando `order_item`, `order` e `product`; venda = pago e não cancelado pelo mês do pagamento; nome e categoria do catálogo; top 15 com desempate estável; relatório tático (yearMonth obrigatório) |
+| Insights disponível (desafio) | Resource server com issuer compartilhado, papel → `ROLE_`, `@CanReadMetrics` e o 403 `problem+json`; Eureka como `INSIGHTS`; `insights-route` (GET/OPTIONS, raiz e `/**`); 401 no gateway, 403 no insights, 200 com `metrics:read` |
 
 > [`01-relatorios-e-metricas-conceito.md`](../08-relatorios/01-relatorios-e-metricas-conceito.md)
 

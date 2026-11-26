@@ -2,7 +2,7 @@
 
 > **Em uma frase:** o insights ganha o primeiro relatório que **nenhum serviço responde sozinho**: o ranking dos 15 produtos mais vendidos num mês, com a categoria de cada um. Ele cruza os itens vendidos (do ordering) com o nome e a categoria dos produtos (do product-catalog), que só estão juntos no reporting database.
 
-⬅️ Anterior: [Evoluindo o schema do CDC](./18-evoluindo-o-schema-do-cdc.md) · ➡️ Próximo: — · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
+⬅️ Anterior: [Evoluindo o schema do CDC](./18-evoluindo-o-schema-do-cdc.md) · ➡️ Próximo: [Disponibilizando o insights](./20-disponibilizando-o-insights.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
 
 ---
 
@@ -104,7 +104,7 @@ O contrato está em [`openapi/insights.yml`](../openapi/insights.yml).
 
 ## Pendências
 
-- Segurança (resource server com escopo `metrics:read`), Eureka e rota no gateway-admin para o insights.
+- ~~Segurança, Eureka e rota no gateway-admin para o insights~~ — feito no [doc 20](./20-disponibilizando-o-insights.md).
 
 ## Testes
 
