@@ -147,6 +147,7 @@ Como os serviços conversam por eventos e coordenam processos longos. Os docs de
 | 14 | [Saga orquestrada — comandos e respostas](./06-mensageria/14-saga-orquestrada-comandos-e-respostas.md) | Comando, resposta e correlação: reply manual × `@SendTo`, até o caminho feliz completo |
 | 15 | [Saga orquestrada — compensações](./06-mensageria/15-saga-orquestrada-compensacoes.md) | Pagamento recusado e falta de estoque: como o orquestrador desfaz os passos |
 | 16 | [Saga orquestrada — robustez](./06-mensageria/16-saga-orquestrada-robustez.md) | Validar antes de começar, comandos sem outbox e validação de payload no consumidor |
+| 17 | [Outbox com Debezium](./06-mensageria/17-outbox-com-debezium.md) | Quem publica a outbox passa a ser o log: Debezium lendo o WAL + EventRouter (tópico = `channel_name`, key = `aggregate_id`, colunas → headers); a linha apagada na mesma transação (`delete-after-record`), a trava contra ligar junto com o dispatcher e o slot que guarda a mensagem |
 | 99 | [Diário de bordo da mensageria](./06-mensageria/99-diario-de-bordo.md) | Revisões, bugs encontrados, pendências e testes de cada etapa — consulta, não leitura em sequência |
 
 ### 07 — Notificações
@@ -312,6 +313,10 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | Tratar falha no consumo (retry, backoff, DLT) | [Resiliência no consumer](./06-mensageria/07-resiliencia-no-consumer.md) |
 | Deduplicar mensagens (idempotência de negócio) | [Resiliência no consumer](./06-mensageria/07-resiliencia-no-consumer.md) |
 | Implementar outbox (e entender o checkout 202 que existiu até a Fase 43) | [Outbox](./06-mensageria/08-outbox.md) |
+| Publicar a outbox pelo log do Postgres (Debezium) em vez de polling | [Outbox com Debezium](./06-mensageria/17-outbox-com-debezium.md) |
+| Apagar a linha da outbox na mesma transação em que ela nasce | [Outbox com Debezium](./06-mensageria/17-outbox-com-debezium.md) |
+| Rotear a mensagem pelo campo e transformar colunas em headers (EventRouter) | [Outbox com Debezium](./06-mensageria/17-outbox-com-debezium.md) |
+| Decidir entre dispatcher (polling) e Debezium (log) | [Outbox com Debezium](./06-mensageria/17-outbox-com-debezium.md) |
 | Encadear serviços num processo por eventos (coreografia) | [Workflow coreografado](./06-mensageria/09-workflow-coreografado.md) |
 | Desfazer passos de outros serviços quando algo falha (saga) | [Saga coreografada](./06-mensageria/10-saga-coreografada.md) |
 | Coordenar uma saga com um orquestrador | [Saga orquestrada — conceito e mapa](./06-mensageria/11-saga-orquestrada-conceito-e-mapa.md) |

@@ -4,10 +4,10 @@
 
 ⬅️ Anterior: [Saga orquestrada — robustez](./16-saga-orquestrada-robustez.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
 
-**Como usar:** este doc não é para ler em sequência. Leia primeiro o doc didático (01–16) e venha aqui quando quiser saber *o que deu errado no caminho*, *o que ficou pendente* ou *como aquilo foi testado*. Cada seção tem o número do doc correspondente.
+**Como usar:** este doc não é para ler em sequência. Leia primeiro o doc didático (01–17) e venha aqui quando quiser saber *o que deu errado no caminho*, *o que ficou pendente* ou *como aquilo foi testado*. Cada seção tem o número do doc correspondente.
 
 - [Divergências entre docs antigos e código (encontradas na reescrita)](#divergências-entre-docs-antigos-e-código-encontradas-na-reescrita)
-- [01](#01--fundamentos-de-arquitetura-orientada-a-eventos-eda) · [02](#02--kafka-a-fundo) · [03](#03--kafka-na-prática-o-primeiro-evento-entre-serviços) · [04](#04--ecst-e-validação-de-eventos-o-consumidor-reage) · [05](#05--contratos-com-asyncapi) · [06](#06--resiliência-no-producer) · [07](#07--resiliência-no-consumer) · [08](#08--outbox) · [09](#09--workflow-coreografado) · [10](#10--saga-coreografada) · [11](#11--saga-orquestrada-conceito-e-mapa) · [12](#12--saga-orquestrada-preparando-o-terreno) · [13](#13--saga-orquestrada-estado-e-persistência) · [14](#14--saga-orquestrada-comandos-e-respostas) · [15](#15--saga-orquestrada-compensações) · [16](#16--saga-orquestrada-robustez)
+- [01](#01--fundamentos-de-arquitetura-orientada-a-eventos-eda) · [02](#02--kafka-a-fundo) · [03](#03--kafka-na-prática-o-primeiro-evento-entre-serviços) · [04](#04--ecst-e-validação-de-eventos-o-consumidor-reage) · [05](#05--contratos-com-asyncapi) · [06](#06--resiliência-no-producer) · [07](#07--resiliência-no-consumer) · [08](#08--outbox) · [09](#09--workflow-coreografado) · [10](#10--saga-coreografada) · [11](#11--saga-orquestrada-conceito-e-mapa) · [12](#12--saga-orquestrada-preparando-o-terreno) · [13](#13--saga-orquestrada-estado-e-persistência) · [14](#14--saga-orquestrada-comandos-e-respostas) · [15](#15--saga-orquestrada-compensações) · [16](#16--saga-orquestrada-robustez) · [17](#17--outbox-com-debezium)
 
 ## Divergências entre docs antigos e código (encontradas na reescrita)
 
@@ -629,3 +629,28 @@ Por que tirar o `MANDATORY` em vez de abrir transação nos testes: o ajuste é 
   5. Checkout v1 com Visa final 1022 e estoque suficiente: pedido `READY`, saga `SUCCEEDED` / `APPROVING_ORDER`. Produto com saldo menor: `COMPENSATED` / `CANCELLING_ORDER` / `OUT_OF_STOCK` (único caminho que envia o `CancelInvoice`; a validação de quantidade barra esse caso na compra direta).
   6. Durante os checkouts, nenhuma mensagem nova nas DLTs além das três produzidas à mão.
 
+## 17 — Outbox com Debezium
+
+### Revisões e correções
+- `OutboxProperties.deleteAfterRecord` estava **público** (`public boolean deleteAfterRecord;`), fugindo do padrão da classe (`@Data`, campos privados com default). Virou `private boolean deleteAfterRecord = false;`.
+- **Trava nova** (decidida com o usuário): `@AssertTrue isConfigurationConsistent()` no `OutboxProperties`. Com `delete-after-record` e `dispatcher.enabled` ligados juntos, o serviço não sobe. Antes, essa combinação passava calada: a linha sumia na gravação, e o dispatcher girava sem nunca achar nada.
+- O `cdc.source.ordering.outbox.json` estava **vazio no stage** (`AM`); foi preciso `git add` de novo. Ganhou também o newline no fim.
+- Comentários: o topo do `OutboxRecorder` falava só do dispatcher; agora cita os dois caminhos e explica por que o INSERT chega antes do DELETE (flush do JPQL `@Modifying`). O `application-development-env.yaml` ganhou o aviso de só ligar `delete-after-record` com o conector e o slot criados.
+- Achado, sem correção: nas mensagens sem saga, o EventRouter manda `kafka_correlationId` e `kafka_replyTopic` com valor **nulo**; o `OutboxKafkaSender` não os mandava. Ninguém quebra: só o billing lê esses headers, só nos comandos da saga (sempre com valor), com `required = false` + `requireHeader`.
+
+### Pendências
+- `heartbeat.interval.ms` / `heartbeat.action.query` no conector da outbox, para o slot não segurar WAL quando só outras tabelas do `ordering` recebem escrita.
+- Colunas de retry (`attempts`, `next_attempt_at`, `last_error`, `failed_at`) sem uso no caminho Debezium.
+- Checkout real ponta a ponta com o Debezium publicando (com auth, catálogo, billing e notifications no ar): a saga até `SUCCEEDED` e o e-mail no Mailpit. Nesta etapa a prova foi com uma transação de teste (abaixo).
+- Fora do escopo, visto de passagem: no `compose up` de 26/11 o `cdc.source.product-catalog.products` subiu `FAILED`.
+
+### Testes
+- `OutboxPropertiesTest` (novo, sem Spring, `Validator` do Jakarta): 4 casos parametrizados. As 3 combinações válidas passam; `delete-after-record` + `dispatcher` gera exatamente a violação `configurationConsistent`.
+- Ordering `check` verde: 331 unitários, 12 de contrato, 185 de integração.
+- Conector `cdc.source.ordering.outbox` `RUNNING` (task `RUNNING`); slot `cdc_ordering_outbox` ativo; publication `cdc_ordering_outbox` só com `outbox`.
+- Transação no formato do `OutboxRecorder`, direto no Postgres do `ordering`: `BEGIN`, 2 × (INSERT + DELETE), `COMMIT`, com `channel_name` = `outbox.debezium.smoke` (tópico de teste, criado e apagado para não sujar os tópicos reais):
+  - 2 mensagens na ordem, mesma partição, key `order-smoke-1`, valor = o JSON da coluna;
+  - headers `id`, `__TypeId__`, `idempotency-key` (= id da linha), `kafka_correlationId` e `kafka_replyTopic` (nulos na segunda, sem saga);
+  - `select count(*) from outbox` = 0 no fim.
+- Subida com `--algashop.messaging.outbox.dispatcher.enabled=true`: `APPLICATION FAILED TO START`, `Property: algashop.messaging.outbox.configurationConsistent`, `Value: "false"`, com a mensagem da trava.
+- Subida com a configuração do `development-env`: `Started AlgashopApplication in 7.065 seconds`, health `UP`, sem `OutboxDispatcher` no log.

@@ -2,7 +2,7 @@
 
 > **Em uma frase:** doze perguntas do Metabase, quatro indicadores, sete gráficos e uma tabela de estoque, respondem numa tela só quanto a loja vendeu, o que vendeu, para onde, quanto cancelou e o que vai acabar. Um filtro de data recorta tudo pela data que faz sentido para cada pergunta.
 
-⬅️ Anterior: [Metabase](./21-metabase-dashboards-sobre-o-reporting-database.md) · ➡️ Próximo: — · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
+⬅️ Anterior: [Metabase](./21-metabase-dashboards-sobre-o-reporting-database.md) · ➡️ Próximo: [Outbox com Debezium](../06-mensageria/17-outbox-com-debezium.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
 
 ---
 

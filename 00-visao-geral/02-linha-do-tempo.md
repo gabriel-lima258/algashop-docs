@@ -1037,6 +1037,7 @@ Até aqui o sistema aprendeu a **fazer**. Agora o negócio quer **entender** o q
 | Insights disponível (desafio) | Resource server com issuer compartilhado, papel → `ROLE_`, `@CanReadMetrics` e o 403 `problem+json`; Eureka como `INSIGHTS`; `insights-route` (GET/OPTIONS, raiz e `/**`); 401 no gateway, 403 no insights, 200 com `metrics:read` |
 | Metabase sobre o reporting database | `algashop-metabase` (porta 3000) com o próprio estado no banco `metabase`; fonte "Algashop Insights" com o `metabase_reader`: só `SELECT`, `default_transaction_read_only`, `default privileges` para as tabelas do Flyway e sem `CONNECT` no banco do Metabase; init do zero conferido (o `.sh` precisa ser executável) |
 | Dashboard de visão geral (desafio) | 12 perguntas na coleção *Algashop Insights*: 4 indicadores (receita 6.142.392,43, 510 vendas, ticket 12.043,91, cancelamento 14,9%), gráficos de tempo, produto e região, e a cobertura de estoque em 90 dias; editor visual × SQL (sem FK no insights), Field Filter e o filtro de data ligado em Paid At ou Placed At conforme a pergunta |
+| Outbox com Debezium | `cdc.source.ordering.outbox` (slot e publication próprios, `snapshot.mode: no_data`) + EventRouter: tópico = `channel_name`, key = `aggregate_id`, colunas → `__TypeId__`, `idempotency-key`, `kafka_correlationId`, `kafka_replyTopic`; `delete-after-record` apaga a linha na mesma transação e o dispatcher sai de cena; trava `@AssertTrue` contra ligar os dois |
 
 > [`01-relatorios-e-metricas-conceito.md`](../08-relatorios/01-relatorios-e-metricas-conceito.md)
 

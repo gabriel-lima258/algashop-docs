@@ -103,7 +103,9 @@ ORDER BY m.id
 
 ### Liga e desliga
 
-Tudo é condicionado a propriedades: `algashop.messaging.outbox.enabled` (gravar na outbox) e `algashop.messaging.outbox.dispatcher.enabled` (enviar). Com a outbox desligada, entram os publishers diretos (`KafkaOrderIntegrationEventPublisher`).
+Tudo é condicionado a propriedades: `algashop.messaging.outbox.enabled` (gravar na outbox) e `algashop.messaging.outbox.dispatcher.enabled` (enviar).
+
+> **Hoje quem publica é o Debezium, não o dispatcher.** O conector `cdc.source.ordering.outbox` lê o INSERT no WAL, e o `OutboxRecorder` apaga a linha na mesma transação (`delete-after-record: true`, `dispatcher.enabled: false`). O dispatcher continua no código como alternativa. O porquê está em [Outbox com Debezium](./17-outbox-com-debezium.md). Com a outbox desligada, entram os publishers diretos (`KafkaOrderIntegrationEventPublisher`).
 
 ### Como chegamos aqui: o checkout assíncrono (já removido)
 
