@@ -192,6 +192,7 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | 18 | [Evoluindo o schema do CDC](./08-relatorios/18-evoluindo-o-schema-do-cdc.md) | Coluna nova sem quebrar: destino primeiro (nullable), depois o `column.include.list` do mesmo conector, e snapshot novo com `stop` + `DELETE offsets` + `resume` — e por que não um conector v2 |
 | 19 | [Produtos mais vendidos](./08-relatorios/19-produtos-mais-vendidos.md) | Desafio: o primeiro relatório que cruza dois serviços no insights; ranking de um mês = tático (`yearMonth` obrigatório); venda = pago e não cancelado pelo mês do pagamento; nome e categoria do catálogo |
 | 20 | [Disponibilizando o insights](./08-relatorios/20-disponibilizando-o-insights.md) | Desafio: resource server com `@CanReadMetrics` (a mesma regra das métricas), 401 no gateway × 403 no serviço, o 403 que viraria 500, Eureka como `INSIGHTS` e a `insights-route` só de leitura |
+| 21 | [Metabase: dashboards sobre o reporting database](./08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) | Uma ferramenta de BI lendo o insights: banco `metabase` (o estado do Metabase) × `insights` (os dados), usuário `metabase_reader` só de leitura (`SELECT` + `default_transaction_read_only` + `REVOKE CONNECT`), `default privileges` para as tabelas que nascem depois — e o init que só roda com o volume vazio |
 
 ### Artefatos
 
@@ -372,6 +373,10 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | Decidir se um relatório é tático ou estratégico | [Produtos mais vendidos](./08-relatorios/19-produtos-mais-vendidos.md) |
 | Expor um serviço novo pelo gateway-admin com JWT e escopo | [Disponibilizando o insights](./08-relatorios/20-disponibilizando-o-insights.md) |
 | Evitar que o 403 do @PreAuthorize vire 500 | [Disponibilizando o insights](./08-relatorios/20-disponibilizando-o-insights.md) |
+| Subir o Metabase e ligar no reporting database | [Metabase](./08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) |
+| Dar acesso só de leitura a uma ferramenta de BI | [Metabase](./08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) |
+| Dar permissão a tabelas que ainda vão ser criadas (`default privileges`) | [Metabase](./08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) |
+| Entender por que o script do `docker-entrypoint-initdb.d` não rodou | [Metabase](./08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) |
 | Rever um bug, uma pendência ou os testes de uma etapa da mensageria | [Diário de bordo](./06-mensageria/99-diario-de-bordo.md) |
 | Trocar a tela de login padrão do Spring Security | [Telas e formulários de login](./05-seguranca/06-telas-e-formularios-de-login.md) |
 | Descobrir por que o login devolve 403 (ou nunca funciona) | [Telas e formulários de login](./05-seguranca/06-telas-e-formularios-de-login.md) |

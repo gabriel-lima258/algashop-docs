@@ -1035,6 +1035,7 @@ Até aqui o sistema aprendeu a **fazer**. Agora o negócio quer **entender** o q
 | Evolução de schema (`shipping_cost`) | V005 nullable no insights → `shipping_cost` no `column.include.list` do mesmo conector → `stop`/`DELETE offsets`/`resume` para refazer o snapshot; 606 com soma 18.165,00 nos dois lados; o desvio por conectores v2 foi desfeito |
 | Produtos mais vendidos (desafio) | `GET /api/v1/insights/top-selling-products?yearMonth=`: uma consulta cruzando `order_item`, `order` e `product`; venda = pago e não cancelado pelo mês do pagamento; nome e categoria do catálogo; top 15 com desempate estável; relatório tático (yearMonth obrigatório) |
 | Insights disponível (desafio) | Resource server com issuer compartilhado, papel → `ROLE_`, `@CanReadMetrics` e o 403 `problem+json`; Eureka como `INSIGHTS`; `insights-route` (GET/OPTIONS, raiz e `/**`); 401 no gateway, 403 no insights, 200 com `metrics:read` |
+| Metabase sobre o reporting database | `algashop-metabase` (porta 3000) com o próprio estado no banco `metabase`; fonte "Algashop Insights" com o `metabase_reader`: só `SELECT`, `default_transaction_read_only`, `default privileges` para as tabelas do Flyway e sem `CONNECT` no banco do Metabase; init do zero conferido (o `.sh` precisa ser executável) |
 
 > [`01-relatorios-e-metricas-conceito.md`](../08-relatorios/01-relatorios-e-metricas-conceito.md)
 

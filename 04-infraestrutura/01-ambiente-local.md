@@ -189,6 +189,7 @@ A tabela que evita 90% dos problemas de "não conecta":
 | Kafka broker 2 | **9093** | 9093 | listener `EXTERNAL` — anuncia `localhost:9093`; interno 9082 |
 | Kafka broker 3 | **9094** | 9094 | listener `EXTERNAL` — anuncia `localhost:9094`; interno 9083 |
 | Kafka UI | **9084** | 8080 | tópicos, partições, offsets e consumer lag em <http://localhost:9084> |
+| Metabase | **3000** | 3000 | dashboards sobre o reporting database (`insights`) em <http://localhost:3000> — ver [Metabase](../08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) |
 
 > Desde a Fase 38 o cluster Kafka (3 nós KRaft, modo combinado) está no tools. De **dentro** da rede os clientes usam o listener interno — desde a Fase 41 com porta ÚNICA por nó (`algashop-kafka-1:9081`, `-2:9082`, `-3:9083`) e mapping 1:1 nos EXTERNAL, para que um `docker stop` num broker seja diagnosticável pelo número da porta no log ([Resiliência no producer](../06-mensageria/06-resiliencia-no-producer.md)). Do **host**, os `EXTERNAL` acima — e os hostnames `algashop-kafka-1/2/3` precisam estar no `/etc/hosts` (já estão em `etc/hostnames/hostnames`). O porquê dos dois endereços está em [Kafka na prática](../06-mensageria/03-kafka-na-pratica.md).
 

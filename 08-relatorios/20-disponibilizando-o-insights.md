@@ -2,7 +2,7 @@
 
 > **Em uma frase:** o insights deixa de responder para qualquer um na 8086. Ele vira um **resource server** que exige o escopo `metrics:read` (a mesma regra das métricas do ordering e do billing), se registra no **Eureka** como `INSIGHTS` e é exposto pelo **gateway-admin** em `/api/v1/insights`, para o dashboard do painel admin.
 
-⬅️ Anterior: [Produtos mais vendidos](./19-produtos-mais-vendidos.md) · ➡️ Próximo: — · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
+⬅️ Anterior: [Produtos mais vendidos](./19-produtos-mais-vendidos.md) · ➡️ Próximo: [Metabase](./21-metabase-dashboards-sobre-o-reporting-database.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
 
 ---
 
