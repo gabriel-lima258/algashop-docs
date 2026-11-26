@@ -37,6 +37,8 @@ Um jeito fácil de lembrar:
 
 Quanto mais estratégico, mais dados antigos ele precisa, e mais serviços ele precisa cruzar.
 
+> **O mesmo assunto pode ser tático ou estratégico.** "Os produtos mais vendidos **em setembro**" é tático: um período fechado, com totais ([doc 19](./19-produtos-mais-vendidos.md)). "Os produtos mais vendidos estão **subindo ou caindo** ao longo dos meses?" é estratégico: compara períodos. O que decide é a pergunta, não o tema.
+
 ## Como funciona no AlgaShop
 
 ### Caminho 1: perguntar ao próprio serviço

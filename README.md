@@ -14,7 +14,7 @@ Este repositório é o caderno do projeto: cada documento registra um conceito a
 | **`algashop-billing`** | 8082 | PostgreSQL | Integração com gateway de pagamento, resiliência por idempotência, Testcontainers; métrica de pagamentos por mês e forma de pagamento |
 | **`product-catalog`** | 8083 | MongoDB (replica set) + Redis | Modelagem documental e desnormalização, eventos de domínio, concorrência atômica, transação multi-coleção, cache server-side, REST Docs |
 | **`notifications`** | 8084 | PostgreSQL | E-mail por templates: o ordering decide *quando*, ele decide *como*; HTML do template validado na entrada (jsoup) renderizado com Thymeleaf e enviado por SMTP; APIs de cadastro de templates e de envio protegidas por JWT e escopo, registrado no Eureka e exposto pelo gateway-admin; consome `SendEmail` pelo Kafka com retry e DLT, publicado pelo ordering via outbox a cada pedido — em construção |
-| **`insights`** | 8086 | PostgreSQL próprio (5434, reporting database) | Relatórios estratégicos sobre a cópia dos dados feita por CDC (Debezium + Kafka Connect); só lê o banco de relatórios — em construção |
+| **`insights`** | 8086 | PostgreSQL próprio (5434, reporting database) | Relatórios que cruzam serviços sobre a cópia feita por CDC (Debezium + Kafka Connect): ranking dos produtos mais vendidos por mês; só lê o banco de relatórios — em construção |
 | **`billing-scheduler`** | — | — | Jobs agendados, cancelamento de faturas expiradas |
 | **`authorization-server`** | 9000 | PostgreSQL | OAuth 2.1 e OIDC, gestão de usuários, PKCE para cliente público, sessão em banco |
 | **`service-registry`** | 8761 | — | Eureka Server: registro e descoberta de serviços, dashboard das instâncias |
@@ -190,13 +190,14 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | 16 | [Replicando os itens dos pedidos](./08-relatorios/16-replicando-os-itens-dos-pedidos.md) | Desafio: o item pode chegar antes do pedido; sem FK no destino, a consulta de órfãos como monitor e o `join` que deixa o item sozinho fora das vendas até o pedido chegar; stop/resume de um sink |
 | 17 | [Replicando os produtos do MongoDB](./08-relatorios/17-replicando-os-produtos-do-mongodb.md) | MongoDB → Postgres: change streams, `flatten.struct`, `_id` e camelCase → snake_case, o SMT `BytesToUuid` para o UUID binário (e a `UuidRepresentation`), e o Decimal128 que chega como texto (`stringtype=unspecified`) |
 | 18 | [Evoluindo o schema do CDC](./08-relatorios/18-evoluindo-o-schema-do-cdc.md) | Coluna nova sem quebrar: destino primeiro (nullable), depois o `column.include.list` do mesmo conector, e snapshot novo com `stop` + `DELETE offsets` + `resume` — e por que não um conector v2 |
+| 19 | [Produtos mais vendidos](./08-relatorios/19-produtos-mais-vendidos.md) | Desafio: o primeiro relatório que cruza dois serviços no insights; ranking de um mês = tático (`yearMonth` obrigatório); venda = pago e não cancelado pelo mês do pagamento; nome e categoria do catálogo |
 
 ### Artefatos
 
 | Pasta | Conteúdo |
 |---|---|
 | [`domain-diagram/`](./domain-diagram/) | Diagramas de domínio em PDF — ordering, billing, product-catalog |
-| [`openapi/`](./openapi/) | Especificações OpenAPI dos serviços com API REST e da API REST do Kafka Connect (`apache-kafka-connect.yml`) |
+| [`openapi/`](./openapi/) | Especificações OpenAPI dos serviços com API REST e da API REST do Kafka Connect (`apache-kafka-connect.yml`), incluindo o insights (`insights.yml`) |
 
 ---
 
@@ -366,6 +367,8 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | Converter o UUID binário do MongoDB | [Replicando os produtos do MongoDB](./08-relatorios/17-replicando-os-produtos-do-mongodb.md) |
 | Acrescentar ou remover coluna num conector CDC em produção | [Evoluindo o schema do CDC](./08-relatorios/18-evoluindo-o-schema-do-cdc.md) |
 | Refazer o snapshot de um conector (zerar offsets) | [Evoluindo o schema do CDC](./08-relatorios/18-evoluindo-o-schema-do-cdc.md) |
+| Cruzar dados de dois serviços num relatório (reporting database) | [Produtos mais vendidos](./08-relatorios/19-produtos-mais-vendidos.md) |
+| Decidir se um relatório é tático ou estratégico | [Produtos mais vendidos](./08-relatorios/19-produtos-mais-vendidos.md) |
 | Rever um bug, uma pendência ou os testes de uma etapa da mensageria | [Diário de bordo](./06-mensageria/99-diario-de-bordo.md) |
 | Trocar a tela de login padrão do Spring Security | [Telas e formulários de login](./05-seguranca/06-telas-e-formularios-de-login.md) |
 | Descobrir por que o login devolve 403 (ou nunca funciona) | [Telas e formulários de login](./05-seguranca/06-telas-e-formularios-de-login.md) |

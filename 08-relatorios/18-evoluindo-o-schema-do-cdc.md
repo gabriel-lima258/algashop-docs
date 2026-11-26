@@ -2,7 +2,7 @@
 
 > **Em uma frase:** para levar uma coluna nova do ordering ao insights (aqui, o `shipping_cost` do pedido), primeiro o **destino** ganha a coluna, depois o **conector** passa a enviá-la, e por fim os registros antigos são **recarregados** por um snapshot novo. O conector continua o mesmo, com o mesmo nome, o mesmo tópico e o mesmo slot; só a configuração muda.
 
-⬅️ Anterior: [Replicando os produtos do MongoDB](./17-replicando-os-produtos-do-mongodb.md) · ➡️ Próximo: — · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
+⬅️ Anterior: [Replicando os produtos do MongoDB](./17-replicando-os-produtos-do-mongodb.md) · ➡️ Próximo: [Produtos mais vendidos](./19-produtos-mais-vendidos.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
 
 ---
 
