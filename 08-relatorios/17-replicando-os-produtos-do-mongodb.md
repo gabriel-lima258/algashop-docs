@@ -126,7 +126,7 @@ O tópico ainda leva `category_enabled`, `discountPercentageRounded`, `mainImage
 
 ## Cuidados
 
-- **O caminho do plugin no compose.** O volume aponta para `./etc/kafka-connect/plugins/uuid-smt`, mas o jar está em `./etc/kafka-connect/uuid-smt/`. O Connect que está no ar foi recriado durante a validação com o caminho `uuid-smt/`, por isso o plugin está carregado. **Na próxima recriação**, com o compose atual, ele sobe sem o `BytesToUuid`, e o conector de produtos falha. O jar e o volume precisam apontar para o mesmo lugar.
+- ~~**O caminho do plugin no compose.**~~ Resolvido: o jar foi para `etc/kafka-connect/plugins/uuid-smt/`, o mesmo caminho do volume ([doc 23](./23-segredos-nos-conectores-e-health-check-do-localstack.md)).
 - **`JAVA_LEGACY` quebra em silêncio.** Se o product-catalog trocar a `UuidRepresentation`, os ids mudam sem erro. O sinal é a consulta de itens sem produto deixar de dar 0.
 - **O SMT descarta os headers.** O transform cria a mensagem nova sem copiar os headers da original. Para estes conectores, não faz diferença.
 - **O jar é do curso.** O fonte foi conferido (compila contra o Kafka Connect 4.3.1 e as assinaturas batem com o jar), mas não está no repositório.
@@ -134,7 +134,7 @@ O tópico ainda leva `category_enabled`, `discountPercentageRounded`, `mainImage
 
 ## Pendências
 
-- Alinhar o volume do compose com a pasta do jar.
+- ~~Alinhar o volume do compose com a pasta do jar~~ — feito.
 - O relatório estratégico no insights: vendas por categoria, cruzando `order`, `order_item` e `product`.
 
 ## Testes

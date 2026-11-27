@@ -2,7 +2,7 @@
 
 > **Em uma frase:** a mensagem continua nascendo na tabela `outbox`, na mesma transação do pedido. Mas quem a leva ao Kafka agora é o **Debezium**, lendo o **WAL** do Postgres, e não mais o `OutboxDispatcher` consultando a tabela de minuto em minuto. Como o WAL já guarda o INSERT, a linha é **apagada na mesma transação** em que nasce, e a tabela fica sempre vazia.
 
-⬅️ Anterior: [Dashboard de visão geral no Metabase](../08-relatorios/22-dashboard-de-visao-geral-no-metabase.md) · ➡️ Próximo: — · 📓 [Diário de bordo](./99-diario-de-bordo.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
+⬅️ Anterior: [Dashboard de visão geral no Metabase](../08-relatorios/22-dashboard-de-visao-geral-no-metabase.md) · ➡️ Próximo: [Segredos nos conectores e health check do LocalStack](../08-relatorios/23-segredos-nos-conectores-e-health-check-do-localstack.md) · 📓 [Diário de bordo](./99-diario-de-bordo.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
 
 > **Leia antes:** [Outbox](./08-outbox.md) (o porquê da tabela), [CDC: capturar as mudanças](../08-relatorios/06-cdc-captura-de-mudancas.md) (por que ler o log) e [Extraindo pedidos com Debezium](../08-relatorios/10-extraindo-pedidos-com-debezium.md) (publication, slot e snapshot).
 

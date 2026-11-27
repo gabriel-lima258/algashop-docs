@@ -195,6 +195,7 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | 20 | [Disponibilizando o insights](./08-relatorios/20-disponibilizando-o-insights.md) | Desafio: resource server com `@CanReadMetrics` (a mesma regra das métricas), 401 no gateway × 403 no serviço, o 403 que viraria 500, Eureka como `INSIGHTS` e a `insights-route` só de leitura |
 | 21 | [Metabase: dashboards sobre o reporting database](./08-relatorios/21-metabase-dashboards-sobre-o-reporting-database.md) | Uma ferramenta de BI lendo o insights: banco `metabase` (o estado do Metabase) × `insights` (os dados), usuário `metabase_reader` só de leitura (`SELECT` + `default_transaction_read_only` + `REVOKE CONNECT`), `default privileges` para as tabelas que nascem depois — e o init que só roda com o volume vazio |
 | 22 | [Dashboard de visão geral no Metabase](./08-relatorios/22-dashboard-de-visao-geral-no-metabase.md) | Desafio: 12 perguntas (editor visual para uma tabela, SQL para junção, já que o insights não tem FK), venda = pago e não cancelado, `count(*) filter` para o percentual, `nullif` + `nulls last` na cobertura de estoque, Field Filter (`[[and {{period}}]]`) e o filtro Period ligado pela data certa (Paid At × Placed At) |
+| 23 | [Segredos nos conectores e health check do LocalStack](./08-relatorios/23-segredos-nos-conectores-e-health-check-do-localstack.md) | Config providers: `${ssm::...}` para endereços e `${secretsmanager:...:chave}` para credenciais, resolvidos pelo worker; os conectores do Postgres sem senha no JSON (um segredo por banco; o MongoDB fica no arquivo); a chave do Connect igual à do LocalStack; o LocalStack só healthy depois do seed (arquivo de pronto no tmpfs) |
 
 ### Artefatos
 
@@ -317,6 +318,8 @@ Relatórios e streaming de dados entre microsserviços. Está em construção: o
 | Apagar a linha da outbox na mesma transação em que ela nasce | [Outbox com Debezium](./06-mensageria/17-outbox-com-debezium.md) |
 | Rotear a mensagem pelo campo e transformar colunas em headers (EventRouter) | [Outbox com Debezium](./06-mensageria/17-outbox-com-debezium.md) |
 | Decidir entre dispatcher (polling) e Debezium (log) | [Outbox com Debezium](./06-mensageria/17-outbox-com-debezium.md) |
+| Tirar senha e host dos JSON dos conectores (config providers) | [Segredos nos conectores e health check do LocalStack](./08-relatorios/23-segredos-nos-conectores-e-health-check-do-localstack.md) |
+| Fazer um container esperar o seed do LocalStack (health check) | [Segredos nos conectores e health check do LocalStack](./08-relatorios/23-segredos-nos-conectores-e-health-check-do-localstack.md) |
 | Encadear serviços num processo por eventos (coreografia) | [Workflow coreografado](./06-mensageria/09-workflow-coreografado.md) |
 | Desfazer passos de outros serviços quando algo falha (saga) | [Saga coreografada](./06-mensageria/10-saga-coreografada.md) |
 | Coordenar uma saga com um orquestrador | [Saga orquestrada — conceito e mapa](./06-mensageria/11-saga-orquestrada-conceito-e-mapa.md) |
