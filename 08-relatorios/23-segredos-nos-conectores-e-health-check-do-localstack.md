@@ -2,7 +2,7 @@
 
 > **Em uma frase:** os JSON dos conectores do Postgres deixam de ter host, porta, usuário e senha escritos. No lugar entram **referências**: `${ssm::...}` para o endereço (Parameter Store) e `${secretsmanager:...}` para a credencial (Secrets Manager), que o Kafka Connect resolve ao iniciar cada task. O LocalStack só fica *healthy* quando esses parâmetros e segredos já estão cadastrados.
 
-⬅️ Anterior: [Outbox com Debezium](../06-mensageria/17-outbox-com-debezium.md) · ➡️ Próximo: — · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
+⬅️ Anterior: [Outbox com Debezium](../06-mensageria/17-outbox-com-debezium.md) · ➡️ Próximo: [Configurações externalizadas do insights e do notifications](./24-configuracoes-externalizadas-do-insights-e-notifications.md) · 🧭 Trilha: [README](../README.md#trilha-de-leitura)
 
 ---
 
